@@ -1,0 +1,25 @@
+<view class="dish-card {{dish.soldOut ? 'dish-soldout' : ''}}">
+  <view class="dish-visual">
+    <image wx:if="{{dish.image}}" class="dish-image" src="{{dish.image}}" mode="aspectFill"></image>
+    <text wx:else class="dish-emoji">{{dish.emoji}}</text>
+    <view class="soldout-mask" wx:if="{{dish.soldOut}}">
+      <text>已售罄</text>
+    </view>
+  </view>
+  <view class="dish-info">
+    <text class="dish-name">{{dish.name}}</text>
+    <text class="dish-desc">{{dish.desc}}</text>
+    <text class="dish-meta" wx:if="{{dish.hasSpecs}}">可选规格 · 库存 {{dish.stock}}</text>
+    <text class="dish-meta" wx:else>库存 {{dish.stock}}</text>
+    <view class="dish-bottom">
+      <view class="price-wrap">
+        <text class="currency">¥</text>
+        <text class="price">{{dish.priceText}}</text>
+      </view>
+      <view class="add-btn {{dish.soldOut ? 'add-disabled' : ''}}" data-dish-id="{{dish.id}}" bindtap="onAdd">
+        <text wx:if="{{dish.hasSpecs}}">选规格</text>
+        <text wx:else>+</text>
+      </view>
+    </view>
+  </view>
+</view>

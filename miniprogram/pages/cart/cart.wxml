@@ -1,0 +1,43 @@
+<view class="page-wrap">
+  <view class="card">
+    <view class="row-between">
+      <text class="section-title">桌号 {{tableNo}}</text>
+      <text class="clear-link" bindtap="onClearCart">清空购物车</text>
+    </view>
+  </view>
+
+  <empty-state wx:if="{{items.length === 0}}" icon="🛒" title="购物车是空的" desc="去菜单挑选喜欢的菜品吧">
+    <view class="primary-btn back-btn" bindtap="onBackMenu">返回菜单</view>
+  </empty-state>
+
+  <view wx:else>
+    <view class="card" wx:for="{{items}}" wx:key="key">
+      <view class="item-row">
+        <text class="item-emoji">{{item.emoji}}</text>
+        <view class="item-info">
+          <text class="item-name">{{item.name}}</text>
+          <text class="item-spec" wx:if="{{item.specName}}">{{item.specName}}</text>
+          <text class="item-note" wx:if="{{item.note}}">备注：{{item.note}}</text>
+          <text class="item-soldout" wx:if="{{item.soldOut}}">该菜品已售罄，结算前请移除</text>
+          <view class="item-bottom">
+            <text class="item-price">¥{{item.subtotalText}}</text>
+            <stepper value="{{item.qty}}" min="{{0}}" max="{{99}}" data-key="{{item.key}}" bindchange="onQtyChange"></stepper>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <text class="section-title">整单备注（选填）</text>
+      <input class="remark-input" value="{{remark}}" placeholder="如：一起上菜、少放盐" maxlength="60" bindinput="onRemarkInput"></input>
+    </view>
+  </view>
+
+  <view class="bottom-bar" wx:if="{{items.length > 0}}">
+    <view class="total-wrap">
+      <text class="total-label">合计</text>
+      <text class="total-price">¥{{totalText}}</text>
+    </view>
+    <view class="primary-btn submit-btn" bindtap="onSubmit">去下单</view>
+  </view>
+</view>

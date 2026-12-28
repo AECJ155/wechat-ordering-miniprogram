@@ -1,0 +1,115 @@
+.dish-card {
+  display: flex;
+  padding: 24rpx;
+  background: #ffffff;
+  border-radius: 20rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(31, 35, 41, 0.04);
+}
+
+.dish-soldout {
+  opacity: 0.6;
+}
+
+.dish-visual {
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(135deg, #fff2e6, #ffe0cc);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.dish-image {
+  width: 100%;
+  height: 100%;
+}
+
+.dish-emoji {
+  font-size: 84rpx;
+}
+
+.soldout-mask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.dish-info {
+  flex: 1;
+  margin-left: 24rpx;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dish-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.dish-desc {
+  font-size: 22rpx;
+  color: #8a8f99;
+  margin-top: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dish-meta {
+  font-size: 20rpx;
+  color: #a6abb4;
+  margin-top: 8rpx;
+}
+
+.dish-bottom {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.currency {
+  font-size: 22rpx;
+  color: #ff7a2f;
+  font-weight: 600;
+}
+
+.price {
+  font-size: 36rpx;
+  color: #ff7a2f;
+  font-weight: 700;
+}
+
+.add-btn {
+  min-width: 64rpx;
+  height: 52rpx;
+  padding: 0 20rpx;
+  border-radius: 26rpx;
+  background: #ff7a2f;
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.add-disabled {
+  background: #d9dce1;
+}

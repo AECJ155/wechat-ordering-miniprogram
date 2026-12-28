@@ -1,0 +1,5 @@
+<view class="stepper">
+  <view class="btn btn-minus {{value <= min ? 'btn-disabled' : ''}}" data-delta="-1" bindtap="onTap">−</view>
+  <text class="value">{{value}}</text>
+  <view class="btn btn-plus {{value >= max ? 'btn-disabled' : ''}}" data-delta="1" bindtap="onTap">+</view>
+</view>

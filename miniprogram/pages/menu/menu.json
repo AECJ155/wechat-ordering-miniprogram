@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "菜单",
+  "usingComponents": {
+    "dish-card": "../../components/dish-card/dish-card",
+    "spec-popup": "../../components/spec-popup/spec-popup",
+    "empty-state": "../../components/empty-state/empty-state"
+  }
+}

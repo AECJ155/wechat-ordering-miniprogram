@@ -1,0 +1,41 @@
+<view class="mask" wx:if="{{show}}" bindtap="onClose"></view>
+<view class="popup" wx:if="{{show}}">
+  <view class="popup-head">
+    <text class="popup-title">{{dish.name}}</text>
+    <text class="popup-close" bindtap="onClose">×</text>
+  </view>
+
+  <view class="popup-section" wx:if="{{specOptions.length > 0}}">
+    <text class="section-label">选择规格</text>
+    <view class="spec-list">
+      <view
+        wx:for="{{specOptions}}"
+        wx:key="id"
+        class="spec-item {{index === selectedIndex ? 'spec-active' : ''}}"
+        data-index="{{index}}"
+        bindtap="onSelectSpec"
+      >
+        <text>{{item.name}}</text>
+        <text class="spec-delta" wx:if="{{item.priceDelta > 0}}">+¥{{item.priceText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="popup-section">
+    <text class="section-label">数量</text>
+    <stepper value="{{qty}}" min="{{1}}" max="{{maxQty}}" bindchange="onQtyChange"></stepper>
+  </view>
+
+  <view class="popup-section">
+    <text class="section-label">备注（选填）</text>
+    <input class="note-input" value="{{note}}" placeholder="如：少辣、不要葱" maxlength="60" bindinput="onNoteInput"></input>
+  </view>
+
+  <view class="popup-footer">
+    <view class="footer-price">
+      <text class="currency">¥</text>
+      <text class="price">{{currentPriceText}}</text>
+    </view>
+    <view class="confirm-btn" bindtap="onConfirm">加入购物车</view>
+  </view>
+</view>

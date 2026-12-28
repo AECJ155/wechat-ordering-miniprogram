@@ -1,0 +1,54 @@
+<view class="menu-layout" wx:if="{{currentTableNo}}">
+  <view class="category-side">
+    <view
+      wx:for="{{categories}}"
+      wx:key="id"
+      class="category-item {{item.id === activeCategoryId ? 'category-active' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="onSelectCategory"
+    >
+      <text>{{item.name}}</text>
+    </view>
+  </view>
+
+  <scroll-view class="dish-side" scroll-y>
+    <view class="dish-list">
+      <view class="append-banner" wx:if="{{appendOrderId}}">
+        <text>正在为订单加菜，结算后将并入原订单</text>
+      </view>
+      <text class="category-heading">{{activeCategoryName}}</text>
+      <empty-state wx:if="{{activeDishes.length === 0}}" icon="🥢" title="该分类暂无菜品"></empty-state>
+      <dish-card
+        wx:for="{{activeDishes}}"
+        wx:key="id"
+        dish="{{item}}"
+        bindadd="onDishAdd"
+      ></dish-card>
+    </view>
+  </scroll-view>
+
+  <view class="bottom-bar cart-bar">
+    <view class="cart-icon-wrap" bindtap="onGoCart">
+      <text class="cart-icon">🛒</text>
+      <text class="cart-badge" wx:if="{{cartQty > 0}}">{{cartQty}}</text>
+    </view>
+    <view class="cart-info" bindtap="onGoCart">
+      <text class="cart-total">¥{{cartTotalText}}</text>
+      <text class="cart-tip">{{cartTip}}</text>
+    </view>
+    <view class="checkout-btn {{cartQty === 0 ? 'checkout-disabled' : ''}}" bindtap="onGoCart">{{appendBtnText}}</view>
+  </view>
+
+  <spec-popup
+    show="{{showSpec}}"
+    dish="{{selectedDish}}"
+    bindclose="onSpecClose"
+    bindconfirm="onSpecConfirm"
+  ></spec-popup>
+</view>
+
+<view class="page-wrap" wx:else>
+  <empty-state icon="🪑" title="请先选择桌号" desc="回到首页选择桌号后再浏览菜单">
+    <view class="primary-btn back-btn" bindtap="onBackHome">返回选桌号</view>
+  </empty-state>
+</view>

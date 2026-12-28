@@ -1,0 +1,74 @@
+<view class="page-wrap">
+  <view class="hero">
+    <view class="hero-top">
+      <text class="hero-eyebrow">堂食扫码点餐</text>
+      <text class="version-badge">{{versionLabel}}</text>
+    </view>
+    <text class="hero-title">{{shopName}}</text>
+    <text class="hero-sub">本地演示版 · 数据仅保存在当前设备</text>
+    <view class="hero-actions">
+      <view class="hero-btn" bindtap="onGoMenu">开始点菜</view>
+      <view class="hero-btn hero-btn-ghost" bindtap="onGoAdmin">商家工作台</view>
+    </view>
+  </view>
+
+  <view class="card current-card" wx:if="{{currentTableNo}}">
+    <view class="row-between">
+      <view>
+        <text class="section-title">当前桌号 {{currentTableNo}}</text>
+        <text class="sub-text block">{{currentTableArea}} · {{currentTableSeats}} 人桌</text>
+      </view>
+      <text class="hint-tag">已选桌</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="row-between">
+      <text class="section-title">选择桌号</text>
+      <text class="sub-text">{{diningTables}} 桌就餐中</text>
+    </view>
+    <view class="table-grid">
+      <view
+        wx:for="{{tables}}"
+        wx:key="id"
+        class="table-item {{item.id === currentTableId ? 'table-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectTable"
+      >
+        <text class="table-no">{{item.no}}</text>
+        <text class="table-meta">{{item.area}} · {{item.seats}}人</text>
+        <text class="table-status {{item.status === 'dining' ? 'status-dining' : ''}}">{{item.statusText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="row-between">
+      <text class="section-title">最近订单</text>
+      <text class="sub-text">共 {{totalOrders}} 单</text>
+    </view>
+    <empty-state wx:if="{{recentOrders.length === 0}}" icon="🧾" title="还没有订单" desc="选好桌号后开始点菜吧"></empty-state>
+    <view wx:else class="order-list">
+      <view
+        wx:for="{{recentOrders}}"
+        wx:key="id"
+        class="order-row"
+        data-id="{{item.id}}"
+        bindtap="onOpenOrder"
+      >
+        <view class="row-between">
+          <text class="order-no">{{item.orderNo}}</text>
+          <order-status text="{{item.statusText}}" color="{{item.statusColor}}"></order-status>
+        </view>
+        <view class="row-between order-meta">
+          <text class="sub-text">{{item.tableNo}} · {{item.itemCount}} 件 · {{item.createdAtText}}</text>
+          <text class="order-amount">¥{{item.totalText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="disclaimer">
+    <text>演示说明：本版本为本地存储 V1.0，支付为模拟流程，不产生真实扣款，不支持跨设备同步。</text>
+  </view>
+</view>

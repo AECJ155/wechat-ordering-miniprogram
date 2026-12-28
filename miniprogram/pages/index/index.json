@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "鹏城小馆 · 点菜",
+  "usingComponents": {
+    "order-status": "../../components/order-status/order-status",
+    "empty-state": "../../components/empty-state/empty-state"
+  }
+}

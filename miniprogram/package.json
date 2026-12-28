@@ -1,0 +1,9 @@
+{
+  "name": "wechat-ordering-v1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "微信点菜小程序 V1.0（本地存储演示版）",
+  "dependencies": {
+    "@tencent-ai/workbuddy-analytics": "^0.1.3"
+  }
+}

@@ -1,0 +1,127 @@
+<view class="page-wrap">
+  <view class="overview">
+    <view class="overview-item">
+      <text class="overview-num">{{overview.pendingAccept}}</text>
+      <text class="overview-label">待接单</text>
+    </view>
+    <view class="overview-item">
+      <text class="overview-num">{{overview.cooking}}</text>
+      <text class="overview-label">制作中</text>
+    </view>
+    <view class="overview-item">
+      <text class="overview-num">{{overview.served}}</text>
+      <text class="overview-label">待完成</text>
+    </view>
+    <view class="overview-item">
+      <text class="overview-num">{{overview.totalOrders}}</text>
+      <text class="overview-label">总订单</text>
+    </view>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{activeTab === 'orders' ? 'tab-active' : ''}}" data-tab="orders" bindtap="onSwitchTab">订单</view>
+    <view class="tab {{activeTab === 'dishes' ? 'tab-active' : ''}}" data-tab="dishes" bindtap="onSwitchTab">菜品</view>
+    <view class="tab {{activeTab === 'tables' ? 'tab-active' : ''}}" data-tab="tables" bindtap="onSwitchTab">桌号</view>
+  </view>
+
+  <block wx:if="{{activeTab === 'orders'}}">
+    <view class="filters">
+      <view
+        wx:for="{{statusFilters}}"
+        wx:key="value"
+        class="filter {{filterStatus === item.value ? 'filter-active' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="onFilterStatus"
+      >{{item.label}}</view>
+    </view>
+
+    <empty-state wx:if="{{filteredOrders.length === 0}}" icon="🧾" title="暂无订单" desc="切换筛选条件或等待顾客下单"></empty-state>
+
+    <view class="card order-card" wx:for="{{filteredOrders}}" wx:key="id">
+      <view class="row-between">
+        <text class="order-title">{{item.tableNo}} · {{item.orderNo}}</text>
+        <order-status text="{{item.statusText}}" color="{{item.statusColor}}"></order-status>
+      </view>
+      <text class="sub-text block">{{item.createdAtText}} · {{item.itemCount}} 件</text>
+      <view class="order-dishes">
+        <view wx:for="{{item.items}}" wx:for-item="d" wx:key="id" class="order-dish-line">
+          <text>{{d.displayName}} ×{{d.qty}}</text>
+          <text>¥{{d.subtotalText}}</text>
+        </view>
+      </view>
+      <view class="row-between order-foot">
+        <text class="order-total">¥{{item.totalText}}</text>
+        <view class="order-actions">
+          <view class="mini-btn mini-primary" wx:if="{{item.canAccept}}" data-id="{{item.id}}" data-action="accept" bindtap="onOrderAction">接单</view>
+          <view class="mini-btn mini-primary" wx:if="{{item.canServe}}" data-id="{{item.id}}" data-action="serve" bindtap="onOrderAction">出餐</view>
+          <view class="mini-btn mini-primary" wx:if="{{item.canComplete}}" data-id="{{item.id}}" data-action="complete" bindtap="onOrderAction">完成</view>
+          <view class="mini-btn" wx:if="{{item.canCancel}}" data-id="{{item.id}}" data-action="cancel" bindtap="onOrderAction">取消</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{activeTab === 'dishes'}}">
+    <view class="row-between list-head">
+      <text class="section-title">菜品管理（{{dishes.length}}）</text>
+      <view class="mini-btn mini-primary" bindtap="onAddDish">+ 新增菜品</view>
+    </view>
+    <view class="card dish-line" wx:for="{{dishes}}" wx:key="id">
+      <text class="dish-emoji">{{item.emoji}}</text>
+      <view class="dish-info">
+        <text class="dish-name">{{item.name}}</text>
+        <text class="sub-text">{{item.categoryName}} · ¥{{item.priceText}} · 库存 {{item.stock}}</text>
+      </view>
+      <view class="dish-ops">
+        <view class="mini-btn" data-id="{{item.id}}" bindtap="onToggleSoldOut">{{item.soldOut ? '恢复售卖' : '设为售罄'}}</view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="row-between list-head">
+      <text class="section-title">桌号管理（{{tables.length}}）</text>
+      <view class="mini-btn mini-primary" bindtap="onAddTable">+ 新增桌号</view>
+    </view>
+    <view class="card table-line" wx:for="{{tables}}" wx:key="id">
+      <view class="table-info">
+        <text class="dish-name">{{item.no}}</text>
+        <text class="sub-text">{{item.area}} · {{item.seats}} 人 · {{item.statusText}}</text>
+      </view>
+      <view class="mini-btn" data-id="{{item.id}}" bindtap="onToggleTable">{{item.status === 'dining' ? '置为空闲' : '设为就餐'}}</view>
+    </view>
+  </block>
+
+  <view class="reset-wrap">
+    <view class="reset-btn" bindtap="onResetDemo">恢复演示数据（V1.0）</view>
+  </view>
+</view>
+
+<view class="mask" wx:if="{{showDishForm}}" bindtap="onCloseDishForm"></view>
+<view class="form-popup" wx:if="{{showDishForm}}">
+  <text class="popup-title">{{dishForm.id ? '编辑菜品' : '新增菜品'}}</text>
+  <input class="form-input" placeholder="菜品名称" value="{{dishForm.name}}" data-field="name" bindinput="onDishFormInput"></input>
+  <picker mode="selector" range="{{categoryNames}}" value="{{dishForm.categoryIndex}}" bindchange="onDishCategoryChange">
+    <view class="form-picker">分类：{{categoryNames[dishForm.categoryIndex]}}</view>
+  </picker>
+  <input class="form-input" type="digit" placeholder="价格（元）" value="{{dishForm.priceYuan}}" data-field="priceYuan" bindinput="onDishFormInput"></input>
+  <input class="form-input" type="number" placeholder="库存" value="{{dishForm.stock}}" data-field="stock" bindinput="onDishFormInput"></input>
+  <input class="form-input" placeholder="图标 emoji（选填）" value="{{dishForm.emoji}}" data-field="emoji" bindinput="onDishFormInput"></input>
+  <input class="form-input" placeholder="简介（选填）" value="{{dishForm.desc}}" data-field="desc" bindinput="onDishFormInput"></input>
+  <view class="form-buttons">
+    <view class="ghost-btn form-btn" bindtap="onCloseDishForm">取消</view>
+    <view class="primary-btn form-btn" bindtap="onSaveDish">保存</view>
+  </view>
+</view>
+
+<view class="mask" wx:if="{{showTableForm}}" bindtap="onCloseTableForm"></view>
+<view class="form-popup" wx:if="{{showTableForm}}">
+  <text class="popup-title">新增桌号</text>
+  <input class="form-input" placeholder="桌号，如 A09" value="{{tableForm.no}}" data-field="no" bindinput="onTableFormInput"></input>
+  <input class="form-input" placeholder="区域，如 大厅" value="{{tableForm.area}}" data-field="area" bindinput="onTableFormInput"></input>
+  <input class="form-input" type="number" placeholder="座位数" value="{{tableForm.seats}}" data-field="seats" bindinput="onTableFormInput"></input>
+  <view class="form-buttons">
+    <view class="ghost-btn form-btn" bindtap="onCloseTableForm">取消</view>
+    <view class="primary-btn form-btn" bindtap="onSaveTable">保存</view>
+  </view>
+</view>

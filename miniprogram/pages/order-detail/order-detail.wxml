@@ -1,0 +1,57 @@
+<view class="page-wrap" wx:if="{{order}}">
+  <view class="card status-card">
+    <view class="row-between">
+      <text class="status-title">{{order.statusText}}</text>
+      <order-status text="{{order.statusText}}" color="{{order.statusColor}}"></order-status>
+    </view>
+    <text class="sub-text block">订单号 {{order.orderNo}}</text>
+    <text class="sub-text block">{{order.tableNo}} · {{order.createdAtText}}</text>
+    <text class="cancel-reason" wx:if="{{order.cancelReason}}">取消原因：{{order.cancelReason}}</text>
+  </view>
+
+  <view class="card">
+    <text class="section-title">菜品明细</text>
+    <view class="dish-row" wx:for="{{order.items}}" wx:key="id">
+      <text class="dish-emoji">{{item.emoji}}</text>
+      <view class="dish-main">
+        <text class="dish-name">{{item.name}}</text>
+        <text class="dish-sub" wx:if="{{item.specName}}">{{item.specName}}</text>
+        <text class="dish-sub" wx:if="{{item.note}}">备注：{{item.note}}</text>
+      </view>
+      <text class="dish-qty">×{{item.qty}}</text>
+      <text class="dish-price">¥{{item.subtotalText}}</text>
+    </view>
+    <view class="total-row">
+      <text class="sub-text">共 {{order.itemCount}} 件</text>
+      <text class="final-price">¥{{order.totalText}}</text>
+    </view>
+    <view class="remark-row" wx:if="{{order.remark}}">
+      <text class="sub-text">整单备注：{{order.remark}}</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <text class="section-title">状态记录</text>
+    <view class="timeline-item" wx:for="{{order.timeline}}" wx:key="index">
+      <view class="timeline-dot"></view>
+      <view class="timeline-body">
+        <text class="timeline-title">{{item.statusText}} · {{item.timeText}}</text>
+        <text class="sub-text">{{item.operator}} · {{item.note}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar action-bar" wx:if="{{canPay || canCancel || canService || canAddMore}}">
+    <view class="primary-btn action-btn" wx:if="{{canPay}}" bindtap="onSimulatePay">模拟支付</view>
+    <view class="ghost-btn action-btn" wx:if="{{canCancel}}" bindtap="onCancelOrder">取消订单</view>
+    <view class="ghost-btn action-btn" wx:if="{{canAddMore}}" bindtap="onAddMore">加菜</view>
+    <view class="ghost-btn action-btn" wx:if="{{canService}}" data-type="催单" bindtap="onCallWaiter">催单</view>
+    <view class="ghost-btn action-btn" wx:if="{{canService}}" data-type="服务" bindtap="onCallWaiter">呼叫服务员</view>
+  </view>
+</view>
+
+<view class="page-wrap" wx:else>
+  <empty-state icon="🧾" title="订单不存在" desc="可能已恢复演示数据">
+    <view class="primary-btn back-btn" bindtap="onBackHome">返回首页</view>
+  </empty-state>
+</view>

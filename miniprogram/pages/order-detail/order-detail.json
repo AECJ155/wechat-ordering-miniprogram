@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "订单详情",
+  "usingComponents": {
+    "order-status": "../../components/order-status/order-status",
+    "empty-state": "../../components/empty-state/empty-state"
+  }
+}

@@ -1,0 +1,47 @@
+<view class="page-wrap">
+  <empty-state wx:if="{{items.length === 0}}" icon="🧾" title="没有待下单菜品" desc="请返回购物车确认菜品">
+    <view class="primary-btn back-btn" bindtap="onBackCart">返回购物车</view>
+  </empty-state>
+
+  <block wx:else>
+    <view class="card">
+      <view class="row-between">
+        <text class="section-title">就餐桌号</text>
+        <text class="table-badge">{{tableNo}}</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <text class="section-title">菜品明细</text>
+      <view class="dish-row" wx:for="{{items}}" wx:key="key">
+        <view class="dish-main">
+          <text class="dish-name">{{item.name}}</text>
+          <text class="dish-sub" wx:if="{{item.specName}}">{{item.specName}}</text>
+          <text class="dish-sub" wx:if="{{item.note}}">备注：{{item.note}}</text>
+        </view>
+        <text class="dish-qty">×{{item.qty}}</text>
+        <text class="dish-price">¥{{item.subtotalText}}</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <text class="section-title">整单备注（选填）</text>
+      <input class="remark-input" value="{{remark}}" placeholder="如：一起上菜、少放盐" maxlength="60" bindinput="onRemarkInput"></input>
+    </view>
+
+    <view class="card">
+      <view class="row-between">
+        <text class="sub-text">合计（{{totalQty}} 件）</text>
+        <text class="final-price">¥{{totalText}}</text>
+      </view>
+    </view>
+
+    <view class="bottom-bar">
+      <view class="total-wrap">
+        <text class="total-label">应付金额</text>
+        <text class="total-price">¥{{totalText}}</text>
+      </view>
+      <view class="primary-btn submit-btn {{submitting ? 'submit-disabled' : ''}}" bindtap="onSubmit">提交订单</view>
+    </view>
+  </block>
+</view>
