@@ -1,0 +1,17 @@
+# 依赖与构建产物
+node_modules/
+miniprogram_npm/
+dist/
+build/
+
+# 本地工具数据与预览标记
+.workbuddy/
+.wbapp_*.genie
+
+# 环境与日志
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
