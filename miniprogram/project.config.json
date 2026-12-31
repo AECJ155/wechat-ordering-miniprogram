@@ -1,5 +1,5 @@
 {
-  "description": "微信点菜小程序 V1.0（本地存储演示版）",
+  "description": "微信点菜小程序 V1.2开发版（本地存储演示版）",
   "packOptions": {
     "ignore": [
       {
@@ -18,6 +18,6 @@
   },
   "compileType": "miniprogram",
   "appid": "touristappid",
-  "projectname": "wechat-ordering-v1",
+  "projectname": "wechat-ordering-v12",
   "miniprogramRoot": "./"
 }

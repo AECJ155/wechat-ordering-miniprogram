@@ -1,5 +1,6 @@
 const services = require('../../services');
 const events = require('../../utils/events');
+const { ORDER_STATUS } = require('../../config/constants');
 
 Page({
   data: {
@@ -17,7 +18,11 @@ Page({
     selectedDish: {},
   },
 
-  onLoad() {
+  onLoad(options) {
+    const isAppendEntry = !!(options && options.append === '1');
+    if (!isAppendEntry) {
+      getApp().globalData.appendOrderId = '';
+    }
     this._unsub = events.on(events.EVENT_STORAGE_CHANGED, () => this.refresh());
   },
 
@@ -39,7 +44,16 @@ Page({
     const active = categories.find((c) => c.id === activeId);
     const cartRes = services.cart.getCart();
     const cart = cartRes.ok ? cartRes.data : { totalQty: 0, totalText: '0.00' };
-    const appendOrderId = (getApp().globalData.appendOrderId || '');
+    let appendOrderId = (getApp().globalData.appendOrderId || '');
+    if (appendOrderId) {
+      const orderRes = services.order.getOrderDetail(appendOrderId);
+      const tableId = services.table.getCurrentTableId();
+      const order = orderRes.ok ? orderRes.data : null;
+      if (!order || order.status !== ORDER_STATUS.PAID || order.tableId !== tableId) {
+        appendOrderId = '';
+        getApp().globalData.appendOrderId = '';
+      }
+    }
 
     this.setData({
       currentTableNo: table ? table.no : '',

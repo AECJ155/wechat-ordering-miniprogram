@@ -16,14 +16,14 @@
 }
 
 .btn-minus {
-  border: 2rpx solid #ff7a2f;
-  color: #ff7a2f;
-  background: #ffffff;
+  border: 2rpx solid var(--brand);
+  color: var(--brand);
+  background: var(--card);
 }
 
 .btn-plus {
-  background: #ff7a2f;
-  color: #ffffff;
+  background: var(--brand);
+  color: var(--card);
 }
 
 .btn-disabled {
@@ -34,6 +34,6 @@
   min-width: 56rpx;
   text-align: center;
   font-size: 28rpx;
-  color: #1f2329;
+  color: var(--text);
   font-weight: 600;
 }

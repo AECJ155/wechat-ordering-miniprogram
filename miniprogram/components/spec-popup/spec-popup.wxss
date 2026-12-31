@@ -13,7 +13,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: #ffffff;
+  background: var(--card);
   border-radius: 28rpx 28rpx 0 0;
   padding: 36rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
   z-index: 101;
@@ -29,12 +29,12 @@
 .popup-title {
   font-size: 34rpx;
   font-weight: 700;
-  color: #1f2329;
+  color: var(--text);
 }
 
 .popup-close {
   font-size: 44rpx;
-  color: #8a8f99;
+  color: var(--text-muted);
   line-height: 1;
 }
 
@@ -45,7 +45,7 @@
 .section-label {
   display: block;
   font-size: 26rpx;
-  color: #4e5969;
+  color: var(--text-sub);
   margin-bottom: 16rpx;
 }
 
@@ -57,19 +57,19 @@
 .spec-item {
   padding: 14rpx 28rpx;
   border-radius: 16rpx;
-  border: 2rpx solid #e5e6eb;
+  border: 2rpx solid var(--border);
   margin-right: 16rpx;
   margin-bottom: 12rpx;
   font-size: 26rpx;
-  color: #4e5969;
+  color: var(--text-sub);
   display: flex;
   align-items: center;
 }
 
 .spec-active {
-  border-color: #ff7a2f;
-  background: #fff2e8;
-  color: #ff7a2f;
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
   font-weight: 600;
 }
 
@@ -79,7 +79,7 @@
 }
 
 .note-input {
-  background: #f7f8fa;
+  background: var(--surface);
   border-radius: 12rpx;
   padding: 18rpx 20rpx;
   font-size: 26rpx;
@@ -95,19 +95,25 @@
 
 .currency {
   font-size: 24rpx;
-  color: #ff7a2f;
+  color: var(--brand);
   font-weight: 600;
 }
 
 .price {
   font-size: 40rpx;
-  color: #ff7a2f;
+  color: var(--brand);
   font-weight: 700;
 }
 
+.price-formula {
+  margin-left: 12rpx;
+  font-size: 22rpx;
+  color: var(--text-muted);
+}
+
 .confirm-btn {
-  background: #ff7a2f;
-  color: #ffffff;
+  background: var(--brand);
+  color: var(--card);
   font-size: 28rpx;
   font-weight: 600;
   padding: 20rpx 48rpx;

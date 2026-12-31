@@ -23,10 +23,13 @@ Page({
     orders: [],
     filteredOrders: [],
     dishes: [],
+    categories: [],
     tables: [],
     categoryNames: [],
     showDishForm: false,
     dishForm: {},
+    showCategoryForm: false,
+    categoryForm: {},
     showTableForm: false,
     tableForm: {},
   },
@@ -46,7 +49,9 @@ Page({
 
   refresh() {
     const overview = services.admin.getOverview().data;
-    const categories = storage.getData(storage.KEYS.CATEGORIES) || [];
+    const categories = (storage.getData(storage.KEYS.CATEGORIES) || [])
+      .slice()
+      .sort((a, b) => a.sort - b.sort);
     const categoryNames = categories.map((c) => c.name);
     const allOrders = services.order.getOrderList().data;
     const orders = allOrders.map((order) =>
@@ -71,6 +76,9 @@ Page({
         priceText: fenToYuan(dish.price),
       });
     });
+    const categoryRows = categories.map((category) => Object.assign({}, category, {
+      dishCount: dishes.filter((d) => d.categoryId === category.id).length,
+    }));
     const tables = (storage.getData(storage.KEYS.TABLES) || []).map((table) =>
       Object.assign({}, table, { statusText: table.status === 'dining' ? '就餐中' : '空闲' })
     );
@@ -81,6 +89,7 @@ Page({
       orders: orders,
       filteredOrders: filterStatus ? orders.filter((o) => o.status === filterStatus) : orders,
       dishes: dishes,
+      categories: categoryRows,
       tables: tables,
       categoryNames: categoryNames,
     });
@@ -130,11 +139,6 @@ Page({
     else wx.showToast({ title: '状态已更新', icon: 'success' });
   },
 
-  onToggleSoldOut(event) {
-    const res = services.admin.toggleSoldOut(event.currentTarget.dataset.id);
-    if (!res.ok) wx.showToast({ title: res.error.message, icon: 'none' });
-  },
-
   onToggleTable(event) {
     const table = this.data.tables.find((t) => t.id === event.currentTarget.dataset.id);
     if (!table) return;
@@ -163,6 +167,25 @@ Page({
     });
   },
 
+  onEditDish(event) {
+    const dish = this.data.dishes.find((d) => d.id === event.currentTarget.dataset.id);
+    if (!dish) return;
+    const categories = storage.getData(storage.KEYS.CATEGORIES) || [];
+    const categoryIndex = Math.max(0, categories.findIndex((c) => c.id === dish.categoryId));
+    this.setData({
+      showDishForm: true,
+      dishForm: {
+        id: dish.id,
+        name: dish.name,
+        categoryIndex: categoryIndex,
+        priceYuan: fenToYuan(dish.price),
+        stock: String(dish.stock),
+        emoji: dish.emoji || '🍽️',
+        desc: dish.desc || '',
+      },
+    });
+  },
+
   onCloseDishForm() {
     this.setData({ showDishForm: false });
   },
@@ -181,6 +204,7 @@ Page({
     const categories = storage.getData(storage.KEYS.CATEGORIES) || [];
     const category = categories[form.categoryIndex] || categories[0];
     const price = Math.round((Number(form.priceYuan) || 0) * 100);
+    // 编辑时沿用原有 specs / soldOut / enabled / image，避免覆盖已有配置
     const res = services.admin.upsertDish({
       id: form.id || undefined,
       name: form.name,
@@ -189,8 +213,6 @@ Page({
       stock: Number(form.stock),
       emoji: form.emoji || '🍽️',
       desc: form.desc,
-      specs: [],
-      soldOut: false,
     });
     if (!res.ok) {
       wx.showToast({ title: res.error.message, icon: 'none' });
@@ -198,6 +220,76 @@ Page({
     }
     this.setData({ showDishForm: false });
     wx.showToast({ title: '菜品已保存', icon: 'success' });
+  },
+
+  onAdjustStock(event) {
+    const dishId = event.currentTarget.dataset.id;
+    wx.showModal({
+      title: '调整库存',
+      editable: true,
+      placeholderText: '请输入非负整数库存',
+      success: (modal) => {
+        if (!modal.confirm) return;
+        const res = services.admin.setStock(dishId, Number(modal.content));
+        if (!res.ok) wx.showToast({ title: res.error.message, icon: 'none' });
+        else wx.showToast({ title: '库存已更新', icon: 'success' });
+      },
+    });
+  },
+
+  onToggleSoldOut(event) {
+    const res = services.admin.toggleSoldOut(event.currentTarget.dataset.id);
+    if (!res.ok) wx.showToast({ title: res.error.message, icon: 'none' });
+  },
+
+  onToggleDishEnabled(event) {
+    const res = services.admin.toggleDishEnabled(event.currentTarget.dataset.id);
+    if (!res.ok) wx.showToast({ title: res.error.message, icon: 'none' });
+  },
+
+  onAddCategory() {
+    this.setData({
+      showCategoryForm: true,
+      categoryForm: { id: '', name: '', sort: String(this.data.categories.length + 1) },
+    });
+  },
+
+  onEditCategory(event) {
+    const category = this.data.categories.find((c) => c.id === event.currentTarget.dataset.id);
+    if (!category) return;
+    this.setData({
+      showCategoryForm: true,
+      categoryForm: { id: category.id, name: category.name, sort: String(category.sort) },
+    });
+  },
+
+  onCloseCategoryForm() {
+    this.setData({ showCategoryForm: false });
+  },
+
+  onCategoryFormInput(event) {
+    const field = event.currentTarget.dataset.field;
+    this.setData({ ['categoryForm.' + field]: event.detail.value });
+  },
+
+  onSaveCategory() {
+    const form = this.data.categoryForm;
+    const res = services.admin.upsertCategory({
+      id: form.id || undefined,
+      name: form.name,
+      sort: Number(form.sort),
+    });
+    if (!res.ok) {
+      wx.showToast({ title: res.error.message, icon: 'none' });
+      return;
+    }
+    this.setData({ showCategoryForm: false });
+    wx.showToast({ title: '分类已保存', icon: 'success' });
+  },
+
+  onToggleCategoryEnabled(event) {
+    const res = services.admin.toggleCategoryEnabled(event.currentTarget.dataset.id);
+    if (!res.ok) wx.showToast({ title: res.error.message, icon: 'none' });
   },
 
   onAddTable() {
@@ -231,7 +323,7 @@ Page({
   onResetDemo() {
     wx.showModal({
       title: '恢复演示数据',
-      content: '将清空所有订单与编辑内容，恢复 V1.0 初始菜单和桌号，确定继续吗？',
+      content: '将清空所有订单与编辑内容，恢复 V1.2开发版初始菜单和桌号，确定继续吗？',
       success: (modal) => {
         if (!modal.confirm) return;
         const res = services.admin.resetDemoData();

@@ -45,7 +45,7 @@
   <view class="card">
     <view class="row-between">
       <text class="section-title">最近订单</text>
-      <text class="sub-text">共 {{totalOrders}} 单</text>
+      <text class="sub-text history-link" bindtap="onGoOrderHistory">共 {{totalOrders}} 单 · 全部订单 ›</text>
     </view>
     <empty-state wx:if="{{recentOrders.length === 0}}" icon="🧾" title="还没有订单" desc="选好桌号后开始点菜吧"></empty-state>
     <view wx:else class="order-list">
@@ -69,6 +69,6 @@
   </view>
 
   <view class="disclaimer">
-    <text>演示说明：本版本为本地存储 V1.0，支付为模拟流程，不产生真实扣款，不支持跨设备同步。</text>
+    <text>演示说明：本版本为本地存储 {{versionLabel}}，支付为模拟流程，不产生真实扣款，不支持跨设备同步。</text>
   </view>
 </view>

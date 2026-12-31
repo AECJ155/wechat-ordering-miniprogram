@@ -64,14 +64,36 @@ function commit(changes) {
   }
 }
 
+let repairFlag = false;
+
+function isHealthySnapshot() {
+  const tables = read(KEYS.TABLES);
+  const categories = read(KEYS.CATEGORIES);
+  const dishes = read(KEYS.DISHES);
+  const orders = read(KEYS.ORDERS);
+  const cart = read(KEYS.CART);
+  return (
+    Array.isArray(tables) && tables.length > 0 &&
+    Array.isArray(categories) && categories.length > 0 &&
+    Array.isArray(dishes) && dishes.length > 0 &&
+    Array.isArray(orders) &&
+    !!cart && Array.isArray(cart.items)
+  );
+}
+
 function ensureInitialized() {
   const settings = read(KEYS.SETTINGS);
-  if (settings && settings.version === KEYS.SCHEMA_VERSION) {
+  const versionMatch = !!settings && settings.version === KEYS.SCHEMA_VERSION;
+  if (versionMatch && isHealthySnapshot()) {
     return true;
   }
   const seed = createSeedData();
   const okInit = commit(seed);
-  logger.log('storage_initialized', { version: KEYS.SCHEMA_VERSION, ok: okInit });
+  if (versionMatch && okInit) repairFlag = true;
+  logger.log(versionMatch ? 'storage_data_repaired' : 'storage_initialized', {
+    version: KEYS.SCHEMA_VERSION,
+    ok: okInit,
+  });
   return okInit;
 }
 
@@ -89,18 +111,13 @@ function getData(key) {
 
 function isDataHealthy() {
   ensureInitialized();
-  const tables = read(KEYS.TABLES);
-  const categories = read(KEYS.CATEGORIES);
-  const dishes = read(KEYS.DISHES);
-  const orders = read(KEYS.ORDERS);
-  const cart = read(KEYS.CART);
-  return (
-    Array.isArray(tables) && tables.length > 0 &&
-    Array.isArray(categories) && categories.length > 0 &&
-    Array.isArray(dishes) && dishes.length > 0 &&
-    Array.isArray(orders) &&
-    cart && Array.isArray(cart.items)
-  );
+  return isHealthySnapshot();
+}
+
+function consumeRepairFlag() {
+  const flag = repairFlag;
+  repairFlag = false;
+  return flag;
 }
 
 module.exports = {
@@ -113,4 +130,5 @@ module.exports = {
   resetDemoData,
   getData,
   isDataHealthy,
+  consumeRepairFlag,
 };

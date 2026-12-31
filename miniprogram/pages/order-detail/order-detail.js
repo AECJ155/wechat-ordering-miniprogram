@@ -83,7 +83,7 @@ Page({
       placeholderText: '请输入取消原因',
       success: (modal) => {
         if (!modal.confirm) return;
-        const res = services.order.updateOrderStatus(this.orderId, ORDER_STATUS.CANCELLED, modal.content);
+        const res = services.order.updateOrderStatus(this.orderId, ORDER_STATUS.CANCELLED, modal.content, '顾客');
         if (!res.ok) wx.showToast({ title: res.error.message, icon: 'none' });
         else {
           wx.showToast({ title: '订单已取消', icon: 'success' });
@@ -95,7 +95,7 @@ Page({
 
   onAddMore() {
     getApp().globalData.appendOrderId = this.orderId;
-    wx.navigateTo({ url: '/pages/menu/menu' });
+    wx.navigateTo({ url: '/pages/menu/menu?append=1' });
   },
 
   onCallWaiter(event) {

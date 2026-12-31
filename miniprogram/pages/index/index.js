@@ -89,6 +89,10 @@ Page({
     wx.navigateTo({ url: '/pages/order-detail/order-detail?id=' + event.currentTarget.dataset.id });
   },
 
+  onGoOrderHistory() {
+    wx.navigateTo({ url: '/pages/order-history/order-history' });
+  },
+
   onGoAdmin() {
     wx.navigateTo({ url: '/pages/admin/admin' });
   },

@@ -64,7 +64,7 @@ function addToCart(payload) {
 
   const dishes = storage.getData(storage.KEYS.DISHES) || [];
   const dish = dishes.find((item) => item.id === input.dishId);
-  if (!dish) return fail(ERROR_CODES.INVALID_PARAM, '菜品不存在');
+  if (!dish || dish.enabled === false) return fail(ERROR_CODES.INVALID_PARAM, '菜品已下架，请重新选择');
   if (dish.soldOut || dish.stock <= 0) return fail(ERROR_CODES.DISH_UNAVAILABLE);
 
   const note = normalizeNote(input.note);

@@ -23,8 +23,9 @@ function makeOrderNo(orders) {
 
 function decorateOrder(order, allItems) {
   const items = allItems.filter((item) => item.orderId === order.id);
-  const timeline = (order.timeline || []).map((entry) =>
+  const timeline = (order.timeline || []).map((entry, index) =>
     Object.assign({}, entry, {
+      key: 'tl_' + entry.at + '_' + index,
       timeText: formatTime(entry.at),
       statusText: STATUS_LABEL[entry.status] || entry.status,
     })
@@ -76,7 +77,7 @@ function validateCartItems(cart) {
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
     const dish = dishes.find((d) => d.id === item.dishId);
-    if (!dish) return fail(ERROR_CODES.DISH_UNAVAILABLE, '菜品已下架，请重新选择');
+    if (!dish || dish.enabled === false) return fail(ERROR_CODES.DISH_UNAVAILABLE, '菜品已下架，请重新选择');
     if (dish.soldOut || dish.stock <= 0) return fail(ERROR_CODES.DISH_UNAVAILABLE, dish.name + ' 已售罄');
     byDish[dish.id] = (byDish[dish.id] || 0) + item.qty;
     if (byDish[dish.id] > dish.stock) return fail(ERROR_CODES.DISH_UNAVAILABLE, dish.name + ' 库存不足');
@@ -129,17 +130,18 @@ function createOrder(payload) {
   if (targetOrderId) {
     const existing = orders.find((order) => order.id === targetOrderId);
     if (!existing) return fail(ERROR_CODES.INVALID_PARAM, '原订单不存在');
-    if (existing.status !== ORDER_STATUS.PAID && existing.status !== ORDER_STATUS.PENDING_PAY) {
-      return fail(ERROR_CODES.INVALID_TRANSITION, '当前订单状态不支持加菜');
+    if (existing.status !== ORDER_STATUS.PAID) {
+      return fail(ERROR_CODES.INVALID_TRANSITION, '仅已支付待接单的订单支持加菜');
+    }
+    if (existing.tableId !== cart.tableId) {
+      return fail(ERROR_CODES.INVALID_PARAM, '加菜桌号与原订单不一致，请回到原桌号操作');
     }
     existing.items = (existing.items || []).concat(newItems.map((item) =>
       Object.assign({}, item, { orderId: targetOrderId })
     ));
     existing.totalAmount = existing.totalAmount + totalAmount;
-    existing.status = ORDER_STATUS.PAID;
-    existing.paidAt = existing.paidAt || now;
     existing.timeline = (existing.timeline || []).concat([
-      { status: ORDER_STATUS.PAID, at: now, operator: '顾客加菜', note: '追加 ' + newItems.length + ' 项菜品' },
+      { status: existing.status, at: now, operator: '顾客加菜', note: '追加 ' + newItems.length + ' 项菜品' },
     ]);
     changes[storage.KEYS.ORDERS] = orders;
     changes[storage.KEYS.ORDER_ITEMS] = allItems.concat(newItems.map((item) =>
@@ -208,7 +210,7 @@ function simulatePay(orderId) {
   return getOrderDetail(orderId);
 }
 
-function updateOrderStatus(orderId, nextStatus, reason) {
+function updateOrderStatus(orderId, nextStatus, reason, operator) {
   const orders = (storage.getData(storage.KEYS.ORDERS) || []).slice();
   const order = orders.find((item) => item.id === orderId);
   if (!order) return fail(ERROR_CODES.INVALID_PARAM, '订单不存在');
@@ -224,7 +226,7 @@ function updateOrderStatus(orderId, nextStatus, reason) {
     {
       status: nextStatus,
       at: now,
-      operator: '商家',
+      operator: isNonEmptyString(operator) ? operator : '商家',
       note: cancelReason || STATUS_LABEL[nextStatus],
     },
   ]);

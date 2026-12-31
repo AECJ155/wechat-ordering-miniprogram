@@ -12,7 +12,7 @@
 
 ## 1. 项目定位与范围
 
-**定位**：面向堂食场景的微信小程序点菜服务，顾客扫码或选择桌号点餐下单，商家/后厨接单处理。当前版本为**本地存储版（静态小程序）**，不接入云服务与后端。
+**定位**：面向堂食场景的微信小程序点菜服务，顾客扫码或选择桌号点餐下单，商家/后厨接单处理。当前版本为 **V1.2开发版（本地存储版静态小程序）**，不接入云服务与后端。
 
 **MVP 范围（顾客端）**
 - 选择桌号 / 桌号参数进入
@@ -39,6 +39,7 @@
 | 实时能力 | 页面事件 + 本地缓存变更通知 | 同一设备内同步；**不支持跨设备实时同步** |
 | 认证 | 本地演示用户态 | 不接入微信登录，不涉及 openid / session_key |
 | 支付 | 模拟支付流程 | 仅演示下单与状态流转，不产生真实扣款 |
+| 目标技术选型 | 顾客端只用微信原生小程序 + Vant Weapp / WeUI；商家管理后台 Vue 3 + Element Plus | 用户已确定的后续架构方向；当前 V1.2开发版仍保持本地存储与自研组件，不引入第三方依赖，不拆分独立后台 |
 
 **本地方案的边界（必须在交付说明中如实告知）**：
 - 清除小程序缓存、卸载或更换设备后，菜单编辑与订单数据会丢失。
@@ -69,9 +70,10 @@ miniprogram/
 │  ├─ cart/                           # 购物车
 │  ├─ order-confirm/                  # 下单确认与模拟支付
 │  ├─ order-detail/                   # 订单状态与催单/加菜
-│  └─ admin/                          # 商家端（菜品、订单、桌号）
-├─ components/                        # 可复用组件：dish-card、stepper、order-status 等
-├─ services/                          # 业务服务层：menu、cart、order、table
+│  ├─ order-history/                  # 订单历史与状态筛选
+│  └─ admin/                          # 商家端（订单、菜品、分类、桌号）
+├─ components/                        # 可复用组件：dish-card、spec-popup、stepper、order-status、empty-state
+├─ services/                          # 业务服务层：menu、cart、order、table、admin
 ├─ repositories/                      # 本地数据访问层：storage 封装、种子数据、变更广播
 ├─ utils/                             # 错误映射、校验、格式化、日志
 └─ config/                            # 常量、状态枚举、初始菜单与桌号配置
@@ -99,7 +101,9 @@ miniprogram/
                      ↘ 已取消（需商家操作并记录原因）
 ```
 
-**本地服务接口**：`getMenu`、`getCart`、`addToCart`、`updateCart`、`createOrder`、`simulatePay`、`getOrderList`、`getOrderDetail`、`updateOrderStatus`、`callWaiter`、`adminUpsertDish`、`adminUpdateTable`
+**本地服务接口**：`getMenu`、`getCart`、`addToCart`、`updateCartItem`、`clearCart`、`createOrder`、`simulatePay`、`getOrderList`、`getOrderDetail`、`updateOrderStatus`、`callWaiter`、`adminUpsertDish`、`adminToggleSoldOut`、`adminToggleDishEnabled`、`adminSetStock`、`adminUpsertCategory`、`adminToggleCategoryEnabled`、`adminUpsertTable`、`adminResetDemoData`
+
+**加菜约束**：仅「已支付待接单」且原订单桌号与当前桌号一致时允许加菜；不得绕过模拟支付改变订单状态；加菜上下文在放弃结算或订单状态变化后自动失效。
 
 ## 7. 安全与合规
 

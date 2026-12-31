@@ -1,7 +1,3 @@
-try {
-  require('@tencent-ai/workbuddy-analytics').init({ applicationId: '__WORKBUDDY_APPLICATION_ID__' });
-} catch (_) {}
-
 const storage = require('./repositories/storage');
 const { VERSION, VERSION_LABEL } = require('./config/version');
 
@@ -10,8 +6,12 @@ App({
     appName: '微信点菜小程序',
     version: VERSION,
     versionLabel: VERSION_LABEL,
+    appendOrderId: '',
   },
   onLaunch() {
     storage.ensureInitialized();
+    if (storage.consumeRepairFlag()) {
+      wx.showToast({ title: '演示数据异常，已恢复初始数据', icon: 'none' });
+    }
   },
 });

@@ -32,7 +32,7 @@
 
   <view class="card">
     <text class="section-title">状态记录</text>
-    <view class="timeline-item" wx:for="{{order.timeline}}" wx:key="index">
+    <view class="timeline-item" wx:for="{{order.timeline}}" wx:key="key">
       <view class="timeline-dot"></view>
       <view class="timeline-body">
         <text class="timeline-title">{{item.statusText}} · {{item.timeText}}</text>

@@ -1,7 +1,7 @@
 .dish-card {
   display: flex;
   padding: 24rpx;
-  background: #ffffff;
+  background: var(--card);
   border-radius: 20rpx;
   margin-bottom: 20rpx;
   box-shadow: 0 4rpx 16rpx rgba(31, 35, 41, 0.04);
@@ -15,7 +15,7 @@
   width: 180rpx;
   height: 180rpx;
   border-radius: 16rpx;
-  background: linear-gradient(135deg, #fff2e6, #ffe0cc);
+  background: linear-gradient(135deg, var(--brand-soft-alt), var(--brand-border));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -43,7 +43,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: var(--card);
   font-size: 26rpx;
   font-weight: 600;
 }
@@ -59,12 +59,12 @@
 .dish-name {
   font-size: 30rpx;
   font-weight: 600;
-  color: #1f2329;
+  color: var(--text);
 }
 
 .dish-desc {
   font-size: 22rpx;
-  color: #8a8f99;
+  color: var(--text-muted);
   margin-top: 8rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -73,7 +73,7 @@
 
 .dish-meta {
   font-size: 20rpx;
-  color: #a6abb4;
+  color: var(--text-muted);
   margin-top: 8rpx;
 }
 
@@ -86,13 +86,13 @@
 
 .currency {
   font-size: 22rpx;
-  color: #ff7a2f;
+  color: var(--brand);
   font-weight: 600;
 }
 
 .price {
   font-size: 36rpx;
-  color: #ff7a2f;
+  color: var(--brand);
   font-weight: 700;
 }
 
@@ -101,8 +101,8 @@
   height: 52rpx;
   padding: 0 20rpx;
   border-radius: 26rpx;
-  background: #ff7a2f;
-  color: #ffffff;
+  background: var(--brand);
+  color: var(--card);
   font-size: 26rpx;
   font-weight: 600;
   display: flex;
@@ -111,5 +111,5 @@
 }
 
 .add-disabled {
-  background: #d9dce1;
+  background: var(--border-strong);
 }

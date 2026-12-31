@@ -34,7 +34,8 @@
   <view class="popup-footer">
     <view class="footer-price">
       <text class="currency">¥</text>
-      <text class="price">{{currentPriceText}}</text>
+      <text class="price">{{subtotalText}}</text>
+      <text class="price-formula">¥{{currentPriceText}} × {{qty}}</text>
     </view>
     <view class="confirm-btn" bindtap="onConfirm">加入购物车</view>
   </view>

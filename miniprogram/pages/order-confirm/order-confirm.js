@@ -15,6 +15,7 @@ Page({
       this.setData({ remark: decodeURIComponent(options.remark) });
     }
     this.appendOrderId = options && options.append ? options.append : '';
+    if (!this.appendOrderId) getApp().globalData.appendOrderId = '';
     this.refresh();
   },
 
@@ -45,6 +46,7 @@ Page({
       return;
     }
     this.setData({ submitting: true });
+    const isAppend = !!this.appendOrderId;
     const result = services.order.createOrder({
       remark: this.data.remark,
       appendToOrderId: this.appendOrderId,
@@ -55,8 +57,9 @@ Page({
       return;
     }
     getApp().globalData.appendOrderId = '';
+    this.appendOrderId = '';
     wx.redirectTo({
-      url: '/pages/order-detail/order-detail?id=' + result.data.id + (this.appendOrderId ? '' : '&pay=1'),
+      url: '/pages/order-detail/order-detail?id=' + result.data.id + (isAppend ? '' : '&pay=1'),
     });
   },
 

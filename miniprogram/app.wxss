@@ -1,12 +1,25 @@
 page {
   --brand: #ff7a2f;
+  --brand-dark: #ff6329;
+  --brand-light: #ff8a43;
   --brand-soft: #fff2e8;
+  --brand-soft-alt: #fff2e6;
+  --brand-border: #ffe0cc;
   --text: #1f2329;
   --text-sub: #4e5969;
   --text-muted: #8a8f99;
   --bg: #f7f7f7;
+  --surface: #f7f8fa;
   --card: #ffffff;
   --line: #eceef1;
+  --border: #e5e6eb;
+  --border-strong: #d9dce1;
+  --danger: #d9363e;
+  --danger-soft: #fdecec;
+  --success: #1a9d53;
+  --success-soft: #e8f8ef;
+  --warning: #d48806;
+  --warning-soft: #fff6e5;
   min-height: 100%;
   background: var(--bg);
   color: var(--text);
@@ -44,7 +57,7 @@ button {
 
 .primary-btn {
   background: var(--brand);
-  color: #ffffff;
+  color: var(--card);
   font-size: 30rpx;
   font-weight: 600;
   border-radius: 44rpx;
@@ -58,7 +71,7 @@ button {
 }
 
 .ghost-btn {
-  background: #ffffff;
+  background: var(--card);
   color: var(--brand);
   border: 2rpx solid var(--brand);
   font-size: 28rpx;
@@ -78,7 +91,7 @@ button {
   left: 0;
   right: 0;
   bottom: 0;
-  background: #ffffff;
+  background: var(--card);
   border-top: 2rpx solid var(--line);
   padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
   display: flex;

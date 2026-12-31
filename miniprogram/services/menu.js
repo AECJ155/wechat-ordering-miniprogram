@@ -18,12 +18,15 @@ function getMenu() {
     return fail(ERROR_CODES.DATA_CORRUPTED);
   }
 
-  const sortedCategories = categories.slice().sort((a, b) => a.sort - b.sort);
+  const sortedCategories = categories
+    .slice()
+    .filter((category) => category.enabled !== false)
+    .sort((a, b) => a.sort - b.sort);
   const grouped = sortedCategories.map((category) => ({
     id: category.id,
     name: category.name,
     dishes: dishes
-      .filter((dish) => dish.categoryId === category.id)
+      .filter((dish) => dish.categoryId === category.id && dish.enabled !== false)
       .sort((a, b) => a.sort - b.sort)
       .map(decorateDish),
   }));
@@ -34,7 +37,7 @@ function getMenu() {
 function getDishById(id) {
   const dishes = storage.getData(storage.KEYS.DISHES);
   const dish = dishes.find((item) => item.id === id);
-  if (!dish) return fail(ERROR_CODES.INVALID_PARAM, '菜品不存在');
+  if (!dish || dish.enabled === false) return fail(ERROR_CODES.INVALID_PARAM, '菜品不存在');
   return ok(decorateDish(dish));
 }
 

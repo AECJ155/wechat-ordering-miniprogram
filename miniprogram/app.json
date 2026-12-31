@@ -5,6 +5,7 @@
     "pages/cart/cart",
     "pages/order-confirm/order-confirm",
     "pages/order-detail/order-detail",
+    "pages/order-history/order-history",
     "pages/admin/admin"
   ],
   "window": {

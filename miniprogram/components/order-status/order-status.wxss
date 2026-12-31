@@ -6,8 +6,8 @@
   font-weight: 600;
 }
 
-.tag-primary { background: #fff0e6; color: #ff7a2f; }
-.tag-warn { background: #fff6e5; color: #d48806; }
-.tag-success { background: #e8f8ef; color: #1a9d53; }
-.tag-danger { background: #fdecec; color: #d9363e; }
-.tag-muted { background: #f0f1f3; color: #8a8f99; }
+.tag-primary { background: var(--brand-soft-alt); color: var(--brand); }
+.tag-warn { background: var(--warning-soft); color: var(--warning); }
+.tag-success { background: var(--success-soft); color: var(--success); }
+.tag-danger { background: var(--danger-soft); color: var(--danger); }
+.tag-muted { background: var(--surface); color: var(--text-muted); }

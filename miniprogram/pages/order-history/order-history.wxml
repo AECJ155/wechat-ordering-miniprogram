@@ -1,0 +1,31 @@
+<view class="page-wrap">
+  <view class="filters">
+    <view
+      wx:for="{{statusFilters}}"
+      wx:key="value"
+      class="filter {{filterStatus === item.value ? 'filter-active' : ''}}"
+      data-value="{{item.value}}"
+      bindtap="onFilterStatus"
+    >{{item.label}}</view>
+  </view>
+
+  <empty-state wx:if="{{visibleOrders.length === 0}}" icon="🧾" title="暂无订单" desc="切换筛选条件或返回首页点菜"></empty-state>
+
+  <view class="card order-card" wx:for="{{visibleOrders}}" wx:key="id" data-id="{{item.id}}" bindtap="onOpenOrder">
+    <view class="row-between">
+      <text class="order-title">{{item.tableNo}} · {{item.orderNo}}</text>
+      <order-status text="{{item.statusText}}" color="{{item.statusColor}}"></order-status>
+    </view>
+    <text class="sub-text block">{{item.createdAtText}} · {{item.itemCount}} 件菜品</text>
+    <view class="order-dishes">
+      <view wx:for="{{item.items}}" wx:for-item="d" wx:key="id" class="order-dish-line">
+        <text>{{d.name}}{{d.specName ? '（' + d.specName + '）' : ''}} ×{{d.qty}}</text>
+        <text>¥{{d.subtotalText}}</text>
+      </view>
+    </view>
+    <view class="row-between order-foot">
+      <text class="sub-text">{{item.cancelReason ? '取消原因：' + item.cancelReason : '点击查看订单详情'}}</text>
+      <text class="order-total">¥{{item.totalText}}</text>
+    </view>
+  </view>
+</view>

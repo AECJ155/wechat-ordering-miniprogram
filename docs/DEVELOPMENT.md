@@ -2,7 +2,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 文档版本 | v1.0（对应工程版本 V1.0，本地存储版） |
+| 文档版本 | v1.2（对应工程版本 V1.2开发版，本地存储版） |
 | 适用范围 | 开发、联调、测试与验收 |
 | 配套规范 | 项目根目录 `AGENTS.md`（协作铁律与架构约束） |
 | 数据方案 | 小程序本地缓存 + 代码内置种子数据，无后端、无云服务 |
@@ -25,9 +25,10 @@
 | F06 | 顾客 | 订单跟踪 | P0 | 状态时间线、催单、呼叫服务员、订单历史 |
 | F07 | 顾客 | 加菜 | P1 | 已支付订单追加菜品，合并金额并重新进入待接单 |
 | F08 | 商家 | 订单管理 | P0 | 订单列表按状态筛选、状态推进、取消原因记录 |
-| F09 | 商家 | 菜品管理 | P0 | 新增/编辑/上下架/售罄开关、库存调整 |
+| F09 | 商家 | 菜品管理 | P0 | 新增/编辑/上下架/售罄开关、库存调整；编辑保留原有规格与售罄态 |
 | F10 | 商家 | 桌号管理 | P1 | 桌号与区域维护、就餐状态标记 |
-| F11 | 通用 | 数据重置 | P1 | 商家端提供「恢复演示数据」，带二次确认 |
+| F11 | 通用 | 数据重置 | P1 | 商家端提供「恢复演示数据」，带二次确认；核心数据损坏时自动恢复并提示 |
+| F12 | 商家 | 分类管理 | P1 | 分类新增/编辑/上下架、排序维护 |
 
 ## 3. 页面清单与交互说明
 
@@ -38,9 +39,10 @@
 | `pages/cart/cart` | 购物车 | 菜单底部条 | 明细列表、数量步进器、备注、合计 | 改数量、清空、去结算 |
 | `pages/order-confirm/order-confirm` | 确认下单 | 购物车 | 桌号、明细、金额明细、备注 | 提交订单 → 模拟支付弹窗 |
 | `pages/order-detail/order-detail` | 订单详情 | 下单后 / 订单历史 | 状态时间线、菜品明细、操作按钮 | 催单、呼叫服务员、加菜、取消 |
-| `pages/admin/admin` | 商家工作台 | 首页 | 订单/菜品/桌号三个 Tab、数据重置 | 状态推进、菜品编辑、桌号维护 |
+| `pages/order-history/order-history` | 订单历史 | 首页「全部订单」 | 状态筛选、订单卡片列表 | 按状态筛选、进入订单详情 |
+| `pages/admin/admin` | 商家工作台 | 首页 | 订单/菜品/分类/桌号四个 Tab、数据重置 | 状态推进、菜品编辑/上下架/库存、分类维护、桌号维护 |
 
-**路由约定**：切换页面时通过 `app.globalData.currentTableId` 与本地 `cart` 保持桌号上下文；未选桌号禁止进入菜单与结算。
+**路由约定**：桌面上下文以本地 `cart.tableId` 为准；加菜上下文临时存 `app.globalData.appendOrderId`，仅从订单详情「加菜」入口设置并随页面进入、提交或校验失效而清理；未选桌号禁止进入菜单与结算。
 
 ## 4. 数据结构与本地存储设计
 
@@ -50,16 +52,16 @@
 |---|---|---|
 | `settings` | Object | `version`、`shopName`、`initializedAt`、`demoMode: true` |
 | `tables` | Array | `id`、`no`、`area`、`seats`、`status`（idle / dining） |
-| `categories` | Array | `id`、`name`、`sort`、`icon` |
-| `dishes` | Array | `id`、`categoryId`、`name`、`desc`、`price`（分）、`image`、`specs: [{id, name, priceDelta}]`、`soldOut`、`stock`、`sort` |
+| `categories` | Array | `id`、`name`、`sort`、`icon`、`enabled`（上下架） |
+| `dishes` | Array | `id`、`categoryId`、`name`、`desc`、`price`（分）、`image`、`specs: [{id, name, priceDelta}]`、`soldOut`、`enabled`（上下架）、`stock`、`sort` |
 | `cart` | Object | `tableId`、`items: [{key, dishId, specId, name, qty, note, unitPrice}]`、`updatedAt` |
 | `orders` | Array | `id`、`orderNo`、`tableId`、`tableNo`、`status`、`totalAmount`、`remark`、`createdAt`、`paidAt`、`cancelReason`、`timeline: [{status, at, operator}]` |
 | `order_items` | Array | `id`、`orderId`、`dishId`、`specId`、`name`、`qty`、`unitPrice`、`note` |
 | `users` | Array | `id`、`nickname`、`role`（customer / staff）— 仅演示标识 |
 
-**种子数据**：内置 1 家门店、约 8 张桌、4~5 个分类、20 道左右菜品，首次启动检测 `settings.version` 后写入；版本不匹配时执行迁移或重置，避免旧数据导致字段缺失。
+**种子数据**：内置 1 家门店、8 张桌、5 个分类、20 道菜品，首次启动检测 `settings.version` 与 5 类核心键健康度后写入；版本不匹配或核心数据损坏时执行整体重置并给出 `E007` 提示，避免旧数据导致字段缺失。
 
-**一致性策略**：`createOrder` 等多步写入先在内存中构造完整快照（订单主表 + 明细 + 购物车清空），再一次性提交；任一步失败则保持原快照不变并抛出 `E001`。写入后广播 `storage:changed` 事件，页面 `onShow` 同步刷新。
+**一致性策略**：`createOrder` 等多步写入先在内存中构造完整快照（订单主表 + 明细 + 购物车清空 + 库存扣减），再一次性提交；任一步失败则回滚到变更前的快照并抛出 `E001`。写入后广播 `storage:changed` 事件，页面 `onShow` 同步刷新。
 
 ## 5. 业务服务层接口设计
 
@@ -71,12 +73,13 @@
 | `menu` | `getMenu()` / `getDishById(id)` | `id` | 分类 + 菜品树；按分类聚合 |
 | `cart` | `addToCart({dishId, specId, qty, note})` | 商品项 | 合并同 `key`（dishId + specId + note），校验售罄与库存上限 |
 | `cart` | `updateCartItem(key, qty)` / `clearCart()` | `key, qty` | `qty <= 0` 视为删除 |
-| `order` | `createOrder({remark})` | 备注 | 重算金额、生成订单号 `YYYYMMDD+序号`、写明细、清购物车 |
+| `order` | `createOrder({remark, appendToOrderId})` | 备注、加菜订单号 | 重算金额、生成订单号 `YYYYMMDD+序号`、写明细、扣库存、清购物车；加菜仅允许已支付待接单且同桌号 |
 | `order` | `simulatePay(orderId)` | `orderId` | 仅允许「待支付」→「已支付待接单」，更新 `paidAt` 与时间线 |
-| `order` | `getOrderList({status})` / `getOrderDetail(id)` | 筛选条件 | 按时间倒序 |
-| `order` | `updateOrderStatus(orderId, nextStatus, reason?)` | 状态、原因 | 校验状态机合法性，记录时间线 |
+| `order` | `getOrderList({status})` / `getOrderDetail(id)` | 筛选条件 | 按时间倒序；时间线项带 `key` 供 `wx:key` 使用 |
+| `order` | `updateOrderStatus(orderId, nextStatus, reason?, operator?)` | 状态、原因、操作方 | 校验状态机合法性，记录时间线（顾客取消记「顾客」，商家操作记「商家」） |
 | `order` | `callWaiter(orderId, type)` | `催单 / 服务` | 写入时间线并提示「演示已记录」 |
-| `admin` | `upsertDish(dish)` / `toggleSoldOut(id)` | 菜品对象 | 校验价格、名称、分类归属 |
+| `admin` | `upsertDish(dish)` / `toggleSoldOut(id)` / `toggleDishEnabled(id)` / `setStock(id, stock)` | 菜品对象、库存 | 校验价格、名称、分类归属；编辑保留原有规格与售罄态 |
+| `admin` | `upsertCategory(category)` / `toggleCategoryEnabled(id)` | 分类对象 | 分类新增/编辑/上下架与排序 |
 | `admin` | `upsertTable(table)` / `resetDemoData()` | 桌号对象 | 重置需二次确认 |
 
 ## 6. 核心业务流程
@@ -90,9 +93,9 @@
 
 **商家接单与出餐**：`已支付待接单 → 制作中 → 已出餐 → 已完成`，每步写入 `timeline`，顾客端通过本地变更事件刷新状态时间线。
 
-**加菜**：顾客端从订单详情发起，复用菜单与购物车选择菜品，`createOrder` 支持 `appendToOrderId` 追加明细并重算总额，订单回到「已支付待接单」。
+**加菜**：顾客端从订单详情发起，复用菜单与购物车选择菜品，`createOrder` 支持 `appendToOrderId` 追加明细并重算总额；仅「已支付待接单」且原订单桌号与当前桌号一致时允许，订单状态保持「已支付待接单」，不绕过模拟支付。放弃结算或订单状态变化后加菜上下文自动失效。
 
-**取消**：仅「待支付」可由顾客取消，「已支付待接单」可由商家取消并必填原因；已进入制作中不可取消。
+**取消**：仅「待支付」可由顾客取消，「已支付待接单」可由商家取消并必填原因；已进入制作中不可取消；时间线 `operator` 按实际操作方记录。
 
 ## 7. 订单状态机与校验矩阵
 
@@ -108,7 +111,7 @@
 
 ## 8. UI 与视觉规范
 
-- **配色**：主色暖橙（点餐场景食欲感），背景浅灰 `#F7F7F7`，卡片白色，价格与关键金额用主色强调；售罄态灰度降低对比度。
+- **配色**：主色暖橙（点餐场景食欲感），背景浅灰、卡片白色，价格与关键金额用主色强调；色值统一定义在 `app.wxss` 全局主题变量中，业务 WXSS 禁止 magic color；售罄态灰度降低对比度。
 - **字号**：页面标题 18px、正文 14px、辅助信息 12px；金额使用数字字体突出。
 - **组件**：`dish-card`（菜品卡）、`spec-popup`（规格选择）、`stepper`（数量步进）、`order-status`（状态标签与时间线）、`empty-state`（空态）。
 - **适配**：使用 `rpx` 布局，底部购物车条与操作栏需避让安全区 `env(safe-area-inset-bottom)`。
@@ -138,4 +141,4 @@
 ## 11. 已知限制与后续升级路线
 
 - **限制**：数据仅存当前设备；清缓存、换设备即丢失；无真实登录与支付；不可用于生产收款。
-- **升级路线**：后续改为云端保存时，先接入云数据层与微信登录，再仅替换 `repositories/` 数据源，页面与业务服务层尽量复用；若开启真实微信支付，登录必须使用微信登录以获取 openid 与 session_key，并接入支付回调验签与幂等处理。
+- **升级路线**：已确定目标选型为「顾客端只用微信原生小程序 + Vant Weapp / WeUI」「商家管理后台 Vue 3 + Element Plus」。因两端分离，需先接入云端数据层与微信登录、统一订单状态机与商家鉴权，再仅替换 `repositories/` 数据源，页面与业务服务层尽量复用；若开启真实微信支付，登录必须使用微信登录以获取 openid 与 session_key，并接入支付回调验签与幂等处理。
